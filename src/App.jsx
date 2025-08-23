@@ -89,7 +89,7 @@ export default function App() {
         {gameWon ? "Game won! New Game button is focused." : ""}
       </div>
 
-      <h1 className="title">Tenzies</h1>
+      <h1 className="title">🎲 Tenzies</h1>
       <p className="count">
         Time: {time}s ------------- Roll Count: {rollCount}
       </p>
