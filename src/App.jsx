@@ -1,41 +1,55 @@
 import Die from "./components/Die";
-
-/**
- * Challenge:
- *
- * Create state to hold our array of numbers. (Initialize
- * the state by calling our `generateAllNewDice` function so it
- * loads all new dice as soon as the app loads)
- *
- * Map over the state numbers array to generate our array
- * of Die components and render those in place of our
- * manually-written 10 Die elements.
- */
+import { useState } from "react";
+import { nanoid } from "nanoid";
 
 export default function App() {
-  function allNewDice() {
-    const nums = [];
-    for (let i = 0; i < 10; i++) {
-      nums.push(Math.floor(Math.random * 6));
-    }
-    return nums;
+  /**
+   * Challenge: Update the `hold` function to flip
+   * the `isHeld` property on the object in the array
+   * that was clicked, based on the `id` prop passed
+   * into the function.
+   *
+   * Hint: as usual, there's more than one way to
+   * accomplish this.
+   */
+
+  const [dice, setDice] = useState(generateAllNewDice);
+
+  function generateAllNewDice() {
+    return new Array(10).fill(0).map(() => ({
+      value: Math.ceil(Math.random() * 6),
+      isHeld: false,
+      id: nanoid(),
+    }));
   }
 
-  console.log;
+  function rollDice() {
+    setDice(generateAllNewDice());
+  }
+
+  const diceElements = dice.map((dieObj) => (
+    <Die
+      value={dieObj.value}
+      isHeld={dieObj.isHeld}
+      hold={() => hold(dieObj.id)}
+      key={dieObj.id}
+    />
+  ));
+
+  function hold(id) {
+    setDice((oldDice) =>
+      oldDice.map((die) =>
+        die.id === id ? { ...die, isHeld: !die.isHeld } : die
+      )
+    );
+  }
+
   return (
     <main>
-      <div className="dice-container">
-        <Die value={1} />
-        <Die value={2} />
-        <Die value={3} />
-        <Die value={4} />
-        <Die value={5} />
-        <Die value={6} />
-        <Die value={1} />
-        <Die value={2} />
-        <Die value={3} />
-        <Die value={4} />
-      </div>
+      <div className="dice-container">{diceElements}</div>
+      <button className="roll-dice" onClick={rollDice}>
+        Roll
+      </button>
     </main>
   );
 }
