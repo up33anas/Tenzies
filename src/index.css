@@ -89,3 +89,7 @@ button.roll-dice {
   white-space: nowrap;
   border: 0;
 }
+
+p.count {
+  font-size: 0.75rem;
+}
