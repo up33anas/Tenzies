@@ -1,19 +1,20 @@
 import Die from "./components/Die";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import Confetti from "react-confetti";
 import { nanoid } from "nanoid";
 
 export default function App() {
-  /**
-   * Challenge: Update the `hold` function to flip
-   * the `isHeld` property on the object in the array
-   * that was clicked, based on the `id` prop passed
-   * into the function.
-   *
-   * Hint: as usual, there's more than one way to
-   * accomplish this.
-   */
+  const [dice, setDice] = useState(() => generateAllNewDice());
+  const buttonRef = useRef(null);
+  const allHeld = dice.every((die) => die.isHeld);
+  const allSame =
+    dice.length > 0 && dice.every((die) => die.value === dice[0].value);
+  const gameWon = allHeld && allSame;
 
-  const [dice, setDice] = useState(generateAllNewDice);
+  // to focus on the button for new game
+  useEffect(() => {
+    if (gameWon) buttonRef.current.focus();
+  }, [gameWon]);
 
   function generateAllNewDice() {
     return new Array(10).fill(0).map(() => ({
@@ -24,7 +25,15 @@ export default function App() {
   }
 
   function rollDice() {
-    setDice(generateAllNewDice());
+    if (gameWon) {
+      setDice(generateAllNewDice());
+    } else {
+      setDice((oldDice) =>
+        oldDice.map((die) =>
+          !die.isHeld ? { ...die, value: Math.ceil(Math.random() * 6) } : die
+        )
+      );
+    }
   }
 
   const diceElements = dice.map((dieObj) => (
@@ -46,9 +55,22 @@ export default function App() {
 
   return (
     <main>
+      {gameWon && <Confetti />}
+
+      <div aria-live="polite" className="sr-only">
+        {gameWon ? "Game won! New Game button is focused." : ""}
+      </div>
+
+      <h1 className="title">Tenzies</h1>
+      <p className="instructions">
+        Roll until all dice are the same. Click each die to freeze it at its
+        current value between rolls.
+      </p>
+
       <div className="dice-container">{diceElements}</div>
-      <button className="roll-dice" onClick={rollDice}>
-        Roll
+
+      <button ref={buttonRef} className="roll-dice" onClick={rollDice}>
+        {gameWon ? "New game" : "Roll"}
       </button>
     </main>
   );
